@@ -1,0 +1,61 @@
+<div class="bento-card h-full flex flex-col" style="padding:1.75rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+    <div>
+      <h3 style="font-weight:600;font-size:0.9375rem;letter-spacing:-0.02em;">Recent Transactions</h3>
+      <p class="label-caps" style="margin-top:3px;">Last activity on your accounts</p>
+    </div>
+    <button class="badge badge-indigo" style="cursor:pointer;border:none;background:rgba(99,102,241,0.1);"
+            (click)="router.navigate(['/transfers'])">View all →</button>
+  </div>
+  @if (loading()) {
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      @for (n of [1,2,3,4,5]; track n) {
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="skeleton" style="width:40px;height:40px;border-radius:12px;flex-shrink:0;"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:7px;">
+            <div class="skeleton" style="height:12px;width:55%;"></div>
+            <div class="skeleton" style="height:10px;width:35%;"></div>
+          </div>
+          <div class="skeleton" style="height:14px;width:60px;border-radius:6px;"></div>
+        </div>
+      }
+    </div>
+  } @else if (!transactions().length) {
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:rgba(255,255,255,0.2);">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+      </svg>
+      <p style="font-size:0.875rem;">No transactions yet</p>
+    </div>
+  } @else {
+    <div style="display:flex;flex-direction:column;gap:2px;overflow-y:auto;max-height:340px;">
+      @for (tx of transactions(); track tx.id; let i = $index) {
+        <div class="tx-item" [style.animation-delay]="delay(i)"
+          style="display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;cursor:pointer;transition:background 0.15s;"
+          onmouseenter="this.style.background='rgba(255,255,255,0.04)'"
+          onmouseleave="this.style.background='transparent'">
+          <div style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;"
+               [style.background]="bg(tx.transactionType)"
+               [style.color]="color(tx.transactionType)">
+            {{ icon(tx.transactionType) }}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <p style="font-size:0.875rem;font-weight:500;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              {{ tx.description || tx.transactionType }}
+            </p>
+            <p class="number-mono" style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:2px;">
+              {{ tx.createdAt | date:'MMM d · h:mm a' }}
+            </p>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <p class="number-mono" style="font-size:0.875rem;font-weight:600;"
+               [style.color]="isCredit(tx) ? '#34d399' : 'rgba(255,255,255,0.75)'">
+              {{ isCredit(tx) ? '+' : '−' }}{{ tx.amount | currency:(tx.currencyCode || 'USD'):'symbol':'1.2-2' }}
+            </p>
+            <p style="font-size:0.6875rem;color:rgba(255,255,255,0.25);margin-top:2px;">{{ tx.transactionStatus }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

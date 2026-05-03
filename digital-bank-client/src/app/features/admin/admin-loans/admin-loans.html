@@ -1,0 +1,132 @@
+<main style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem;">
+    <div style="margin-bottom:2rem;">
+      <h1 style="font-size:1.875rem;font-weight:700;letter-spacing:-0.04em;" class="text-gradient">Loans</h1>
+      <p class="label-caps" style="margin-top:5px;">Review and approve loan applications</p>
+    </div>
+    @if (error()) {
+      <div style="margin-bottom:1.25rem;padding:12px 16px;border-radius:12px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">{{ error() }}</div>
+    }
+    @if (success()) {
+      <div style="margin-bottom:1.25rem;padding:12px 16px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">{{ success() }}</div>
+    }
+    @if (loading()) {
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        @for (n of [1,2,3]; track n) {
+          <div class="skeleton" style="height:180px;border-radius:20px;"></div>
+        }
+      </div>
+    } @else {
+      @if (pending().length) {
+        <div style="margin-bottom:2rem;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+            <h2 style="font-size:1.0625rem;font-weight:600;">Pending Applications</h2>
+            <span class="badge badge-amber">{{ pending().length }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            @for (loan of pending(); track loan.id) {
+              <div class="bento-card" style="padding:1.5rem;border-color:rgba(251,191,36,0.15);">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:38px;height:38px;border-radius:11px;background:rgba(251,191,36,0.12);display:flex;align-items:center;justify-content:center;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div>
+                      <p style="font-weight:600;font-size:0.9375rem;">{{ loan.userName }}</p>
+                      <p class="label-caps" style="margin-top:2px;">{{ loan.loanType }} Loan · ID #{{ loan.id }}</p>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="badge" [class]="typeBadge(loan.loanType)">{{ loan.loanType }}</span>
+                    <span class="badge badge-amber">{{ loan.loanStatus }}</span>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:1.25rem;">
+                  <div style="padding:12px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+                    <p class="label-caps" style="margin-bottom:3px;">Amount</p>
+                    <p class="number-mono" style="font-weight:600;color:rgba(255,255,255,0.85);">{{ loan.principalAmount | currency:'USD':'symbol':'1.0-0' }}</p>
+                  </div>
+                  <div style="padding:12px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+                    <p class="label-caps" style="margin-bottom:3px;">Interest</p>
+                    <p class="number-mono" style="font-weight:600;color:#fcd34d;">{{ loan.interestRate | number:'1.1-2' }}%</p>
+                  </div>
+                  <div style="padding:12px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+                    <p class="label-caps" style="margin-bottom:3px;">Term</p>
+                    <p class="number-mono" style="font-weight:600;color:rgba(255,255,255,0.85);">{{ loan.termMonths }} mo</p>
+                  </div>
+                  <div style="padding:12px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+                    <p class="label-caps" style="margin-bottom:3px;">Monthly</p>
+                    <p class="number-mono" style="font-weight:600;color:#34d399;">{{ loan.monthlyPayment | currency:'USD':'symbol':'1.2-2' }}</p>
+                  </div>
+                  <div style="padding:12px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+                    <p class="label-caps" style="margin-bottom:3px;">Total</p>
+                    <p class="number-mono" style="font-weight:600;color:rgba(255,255,255,0.85);">{{ loan.totalAmount | currency:'USD':'symbol':'1.0-0' }}</p>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                  <p style="font-size:0.8125rem;color:rgba(255,255,255,0.3);">Applied <span class="number-mono">{{ loan.createdAt | date:'MMM d, y' }}</span></p>
+                  <div style="display:flex;gap:8px;">
+                    <button
+                      [disabled]="actionId() === loan.id"
+                      (click)="approveLoan(loan.id)"
+                      style="padding:8px 18px;border-radius:10px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#34d399;font-size:0.8125rem;font-weight:600;cursor:pointer;transition:background 0.15s;"
+                      onmouseenter="this.style.background='rgba(16,185,129,0.25)'" onmouseleave="this.style.background='rgba(16,185,129,0.15)'">
+                      {{ actionId() === loan.id ? 'Processing…' : 'Approve' }}
+                    </button>
+                    <button
+                      [disabled]="actionId() === loan.id"
+                      (click)="rejectLoan(loan.id)"
+                      style="padding:8px 18px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;font-size:0.8125rem;font-weight:600;cursor:pointer;transition:background 0.15s;"
+                      onmouseenter="this.style.background='rgba(239,68,68,0.2)'" onmouseleave="this.style.background='rgba(239,68,68,0.1)'">
+                      {{ actionId() === loan.id ? 'Processing…' : 'Reject' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+      @if (others().length) {
+        <div>
+          <h2 style="font-size:1.0625rem;font-weight:600;margin-bottom:1rem;">All Loans</h2>
+          <div class="bento-card" style="overflow:hidden;padding:0;">
+            <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 1fr 1fr 1fr;gap:12px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.06);">
+              <p class="label-caps">User</p>
+              <p class="label-caps">Type</p>
+              <p class="label-caps">Principal</p>
+              <p class="label-caps">Remaining</p>
+              <p class="label-caps">Rate</p>
+              <p class="label-caps">Status</p>
+              <p class="label-caps">Progress</p>
+            </div>
+            @for (loan of others(); track loan.id) {
+              <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 1fr 1fr 1fr;gap:12px;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center;transition:background 0.15s;"
+                   onmouseenter="this.style.background='rgba(255,255,255,0.025)'" onmouseleave="this.style.background=''">
+                <div>
+                  <p style="font-weight:500;font-size:0.875rem;">{{ loan.userName }}</p>
+                  <p class="label-caps" style="margin-top:1px;">ID #{{ loan.id }}</p>
+                </div>
+                <span class="badge" [class]="typeBadge(loan.loanType)" style="width:fit-content;">{{ loan.loanType }}</span>
+                <p class="number-mono" style="font-size:0.8125rem;color:rgba(255,255,255,0.75);">{{ loan.principalAmount | currency:'USD':'symbol':'1.0-0' }}</p>
+                <p class="number-mono" style="font-size:0.8125rem;color:#fca5a5;">{{ loan.remainingBalance | currency:'USD':'symbol':'1.0-0' }}</p>
+                <p class="number-mono" style="font-size:0.8125rem;color:#fcd34d;">{{ loan.interestRate | number:'1.1-2' }}%</p>
+                <span class="badge" [class]="statusBadge(loan.loanStatus)" style="width:fit-content;">{{ loan.loanStatus }}</span>
+                <div>
+                  <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;">
+                    <div style="height:100%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#34d399);transition:width 0.4s ease;"
+                         [style.width]="progressPct(loan) + '%'"></div>
+                  </div>
+                  <p class="number-mono" style="font-size:0.6875rem;color:rgba(255,255,255,0.3);margin-top:3px;">{{ progressPct(loan) | number:'1.0-1' }}%</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+      @if (!pending().length && !others().length) {
+        <div class="bento-card" style="padding:3rem;text-align:center;">
+          <p style="color:rgba(255,255,255,0.35);font-size:0.875rem;">No loans found.</p>
+        </div>
+      }
+    }
+</main>

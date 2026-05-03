@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="DigitalBank.Api/DigitalBank.Api.csproj" />
+  <Project Path="DigitalBank.Application/DigitalBank.Application.csproj" />
+  <Project Path="DigitalBank.Domain/DigitalBank.Domain.csproj" />
+  <Project Path="DigitalBank.Infrastructure/DigitalBank.Infrastructure.csproj" />
+</Solution>

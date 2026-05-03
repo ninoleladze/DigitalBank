@@ -1,0 +1,132 @@
+<main style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem;">
+    <div style="margin-bottom:2rem;">
+      <h1 style="font-size:1.875rem;font-weight:700;letter-spacing:-0.04em;" class="text-gradient">Settings</h1>
+      <p class="label-caps" style="margin-top:5px;">Account security and preferences</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:2rem;">
+      <div class="bento-card" style="padding:1.75rem;max-width:520px;">
+        <h2 style="font-size:1.0625rem;font-weight:600;letter-spacing:-0.02em;margin-bottom:1.5rem;">Change Password</h2>
+        @if (pwError()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">{{ pwError() }}</div>
+        }
+        @if (pwSuccess()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">{{ pwSuccess() }}</div>
+        }
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Current Password</label>
+            <input class="input-field" type="password" placeholder="Enter current password"
+                   [value]="currentPw()" (input)="currentPw.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">New Password</label>
+            <input class="input-field" type="password" placeholder="Enter new password"
+                   [value]="newPw()" (input)="newPw.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Confirm New Password</label>
+            <input class="input-field" type="password" placeholder="Re-enter new password"
+                   [value]="confirmPw()" (input)="confirmPw.set($any($event.target).value)" />
+          </div>
+          <button class="btn-primary" style="margin-top:4px;" [disabled]="changingPw()" (click)="changePassword()">
+            {{ changingPw() ? 'Updating…' : 'Update Password' }}
+          </button>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <h2 style="font-size:1.0625rem;font-weight:600;letter-spacing:-0.02em;">Trusted Devices</h2>
+          @if (!loadingDevices()) {
+            <span style="padding:2px 10px;border-radius:99px;background:rgba(255,255,255,0.06);font-size:0.75rem;color:rgba(255,255,255,0.4);" class="number-mono">
+              {{ devices().length }}
+            </span>
+          }
+        </div>
+        @if (loadingDevices()) {
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;">
+            @for (n of [1,2,3]; track n) {
+              <div class="skeleton" style="height:130px;border-radius:16px;"></div>
+            }
+          </div>
+        } @else if (!devices().length) {
+          <div class="bento-card" style="padding:2rem;text-align:center;max-width:400px;">
+            <p style="color:rgba(255,255,255,0.3);font-size:0.875rem;">No devices found.</p>
+          </div>
+        } @else {
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;">
+            @for (device of devices(); track device.id) {
+              <div class="bento-card" style="padding:1.25rem;">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:1.5rem;">{{ deviceIcon(device.deviceType) }}</span>
+                    <div>
+                      <p style="font-weight:600;font-size:0.875rem;letter-spacing:-0.01em;">{{ device.deviceName }}</p>
+                      <p style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:1px;">{{ device.deviceType }}</p>
+                    </div>
+                  </div>
+                  @if (device.isTrusted) {
+                    <span class="badge badge-green">Trusted</span>
+                  }
+                </div>
+                @if (device.ipAddress) {
+                  <p style="font-size:0.75rem;color:rgba(255,255,255,0.35);margin-bottom:4px;" class="number-mono">{{ device.ipAddress }}</p>
+                }
+                <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-bottom:14px;">
+                  Last login: <span class="number-mono">{{ device.lastLoginAt | date:'MMM d, y · h:mm a' }}</span>
+                </p>
+                <div style="display:flex;gap:8px;">
+                  @if (!device.isTrusted) {
+                    <button
+                      (click)="trustDevice(device.id)"
+                      style="flex:1;padding:8px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.8125rem;font-weight:500;cursor:pointer;transition:background 0.15s;"
+                      onmouseenter="this.style.background='rgba(16,185,129,0.2)'"
+                      onmouseleave="this.style.background='rgba(16,185,129,0.1)'">
+                      Trust
+                    </button>
+                  }
+                  <button
+                    (click)="removeDevice(device.id)"
+                    style="flex:1;padding:8px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.18);color:#fca5a5;font-size:0.8125rem;font-weight:500;cursor:pointer;transition:background 0.15s;"
+                    onmouseenter="this.style.background='rgba(239,68,68,0.15)'"
+                    onmouseleave="this.style.background='rgba(239,68,68,0.08)'">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <div>
+        <h2 style="font-size:1.0625rem;font-weight:600;letter-spacing:-0.02em;margin-bottom:1rem;">Audit Log</h2>
+        @if (loadingLogs()) {
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            @for (n of [1,2,3,4,5]; track n) {
+              <div class="skeleton" style="height:60px;border-radius:14px;"></div>
+            }
+          </div>
+        } @else if (!auditLogs().length) {
+          <div class="bento-card" style="padding:2rem;text-align:center;max-width:400px;">
+            <p style="color:rgba(255,255,255,0.3);font-size:0.875rem;">No audit events recorded.</p>
+          </div>
+        } @else {
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            @for (log of auditLogs(); track log.id) {
+              <div class="bento-card" style="padding:1rem 1.25rem;display:flex;align-items:center;gap:14px;">
+                <span class="badge" [class]="actionBadge(log.action)" style="flex-shrink:0;min-width:80px;text-align:center;">{{ log.action }}</span>
+                <div style="flex:1;min-width:0;">
+                  @if (log.details) {
+                    <p style="font-size:0.8125rem;color:rgba(255,255,255,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ log.details }}</p>
+                  }
+                  @if (log.ipAddress) {
+                    <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:2px;" class="number-mono">{{ log.ipAddress }}</p>
+                  }
+                </div>
+                <p class="number-mono" style="font-size:0.75rem;color:rgba(255,255,255,0.25);flex-shrink:0;">{{ log.createdAt | date:'MMM d · h:mm a' }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+</main>

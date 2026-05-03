@@ -1,0 +1,47 @@
+<div class="bento-card h-full flex flex-col" style="padding:1.75rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+    <h3 style="font-weight:600;font-size:0.9375rem;letter-spacing:-0.02em;">My Accounts</h3>
+    <span class="number-mono" style="font-size:0.75rem;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.35);">
+      {{ accounts().length }}
+    </span>
+  </div>
+  @if (loading()) {
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      @for (n of [1,2,3]; track n) {
+        <div class="skeleton" style="height:80px;border-radius:16px;"></div>
+      }
+    </div>
+  } @else if (!accounts().length) {
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:rgba(255,255,255,0.2);">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+      </svg>
+      <p style="font-size:0.875rem;">No accounts</p>
+    </div>
+  } @else {
+    <div style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:380px;">
+      @for (acc of accounts(); track acc.id) {
+        <div style="border-radius:16px;padding:16px 18px;border:1px solid rgba(255,255,255,0.06);cursor:pointer;transition:transform 0.2s,border-color 0.2s;"
+             [style.background]="gradient(acc.accountType)"
+             onmouseenter="this.style.transform='translateX(4px)';this.style.borderColor='rgba(255,255,255,0.12)'"
+             onmouseleave="this.style.transform='translateX(0)';this.style.borderColor='rgba(255,255,255,0.06)'">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <p class="label-caps">{{ acc.accountType }}</p>
+              <p class="number-mono" style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:2px;">
+                •••• {{ acc.accountNumber.slice(-4) }}
+              </p>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span class="status-dot" [style.background]="statusColor(acc.accountStatus)"></span>
+              <span style="font-size:0.6875rem;color:rgba(255,255,255,0.4);">{{ acc.accountStatus }}</span>
+            </div>
+          </div>
+          <div class="number-mono font-bold" style="font-size:1.375rem;letter-spacing:-0.04em;">
+            {{ acc.balance | currency:acc.currencyCode:'symbol':'1.2-2' }}
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

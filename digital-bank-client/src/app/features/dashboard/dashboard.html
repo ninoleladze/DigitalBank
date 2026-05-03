@@ -1,0 +1,43 @@
+<main style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem;">
+  <div style="margin-bottom:2rem;">
+    <h1 style="font-size:1.75rem;font-weight:700;letter-spacing:-0.04em;" class="text-gradient">Overview</h1>
+    <p class="label-caps" style="margin-top:5px;">Your financial snapshot</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:16px;">
+    <div class="bento-tile" style="grid-column:span 8;">
+      <app-balance-card [accounts]="accounts()" [loading]="accountsLoading()" />
+    </div>
+    <div class="bento-tile" style="grid-column:span 4;display:flex;flex-direction:column;gap:16px;">
+      <app-stat-card
+        label="Total Accounts"
+        [value]="accounts().length.toString()"
+        sub="Linked accounts"
+        icon="🏦"
+        accent="rgba(255,255,255,0.9)"
+        iconBg="rgba(99,102,241,0.12)"
+      />
+      <app-stat-card
+        label="Transactions"
+        [value]="transactions().length.toString()"
+        sub="This period"
+        icon="⇄"
+        accent="#34d399"
+        iconBg="rgba(16,185,129,0.1)"
+      />
+      <app-stat-card
+        label="Total Balance"
+        [value]="'$' + totalBalance().toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})"
+        sub="Across all accounts"
+        icon="💰"
+        accent="#a5b4fc"
+        iconBg="rgba(99,102,241,0.1)"
+      />
+    </div>
+    <div class="bento-tile" style="grid-column:span 8;">
+      <app-recent-transactions [transactions]="transactions()" [loading]="transactionsLoading()" />
+    </div>
+    <div class="bento-tile" style="grid-column:span 4;">
+      <app-account-overview [accounts]="accounts()" [loading]="accountsLoading()" />
+    </div>
+  </div>
+</main>

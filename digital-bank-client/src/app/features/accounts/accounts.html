@@ -1,0 +1,98 @@
+<main style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 style="font-size:1.875rem;font-weight:700;letter-spacing:-0.04em;" class="text-gradient">Accounts</h1>
+        <p class="label-caps" style="margin-top:5px;">Manage your bank accounts</p>
+      </div>
+      <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:0.875rem;border-radius:12px;"
+              (click)="showCreateForm.set(!showCreateForm())">
+        {{ showCreateForm() ? '✕ Cancel' : '+ New Account' }}
+      </button>
+    </div>
+    @if (error()) {
+      <div style="margin-bottom:1.25rem;padding:12px 16px;border-radius:12px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">
+        {{ error() }}
+      </div>
+    }
+    @if (success()) {
+      <div style="margin-bottom:1.25rem;padding:12px 16px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">
+        {{ success() }}
+      </div>
+    }
+    @if (showCreateForm()) {
+      <div class="bento-card" style="padding:1.75rem;margin-bottom:1.75rem;">
+        <h3 style="font-weight:600;font-size:0.9375rem;margin-bottom:1.25rem;">Open New Account</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;">
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Account Type</label>
+            <select class="input-field" [value]="newType()" (change)="newType.set($any($event.target).value)">
+              <option value="Checking">Checking</option>
+              <option value="Savings">Savings</option>
+              <option value="Investment">Investment</option>
+            </select>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Currency</label>
+            <select class="input-field" [value]="newCurrency()" (change)="newCurrency.set($any($event.target).value)">
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" style="width:auto;margin-top:1.25rem;padding:11px 28px;font-size:0.875rem;border-radius:12px;"
+                [disabled]="creating()" (click)="createAccount()">
+          {{ creating() ? 'Opening…' : 'Open Account' }}
+        </button>
+      </div>
+    }
+    @if (loading()) {
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+        @for (n of [1,2,3]; track n) {
+          <div class="skeleton" style="height:220px;border-radius:20px;"></div>
+        }
+      </div>
+    } @else if (!accounts().length) {
+      <div class="bento-card" style="padding:3rem;text-align:center;">
+        <div style="width:56px;height:56px;border-radius:16px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="1.5" stroke-linecap="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+          </svg>
+        </div>
+        <p style="font-weight:600;font-size:1rem;margin-bottom:6px;">No accounts yet</p>
+        <p style="color:rgba(255,255,255,0.3);font-size:0.875rem;">Open your first account to get started.</p>
+      </div>
+    } @else {
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+        @for (acc of accounts(); track acc.id) {
+          <div class="bento-card" style="padding:1.75rem;" [style.background]="accountGradient(acc.accountType)">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;">
+              <span class="badge" [class]="accountTypeBadge(acc.accountType)">{{ acc.accountType }}</span>
+              <span class="badge" [class]="statusBadge(acc.accountStatus)">{{ acc.accountStatus }}</span>
+            </div>
+            <p class="label-caps" style="margin-bottom:4px;">Account Number</p>
+            <p class="number-mono" style="font-size:1rem;font-weight:600;color:rgba(255,255,255,0.75);margin-bottom:1.25rem;">
+              •••• •••• {{ acc.accountNumber.slice(-4) }}
+            </p>
+            <div class="number-mono font-bold text-gradient" style="font-size:2rem;letter-spacing:-0.04em;line-height:1;margin-bottom:4px;">
+              {{ acc.balance | currency:acc.currencyCode:'symbol':'1.2-2' }}
+            </div>
+            <p class="label-caps" style="margin-bottom:1.25rem;">{{ acc.currencyCode }} balance</p>
+            <p class="label-caps" style="margin-bottom:3px;">IBAN</p>
+            <p class="number-mono" style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-bottom:1.5rem;word-break:break-all;">
+              {{ acc.iban }}
+            </p>
+            @if (acc.accountStatus.toLowerCase() === 'active') {
+              <button
+                (click)="closeAccount(acc.id)"
+                style="width:100%;padding:9px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.18);color:#fca5a5;font-size:0.8125rem;font-weight:500;cursor:pointer;transition:background 0.15s;"
+                onmouseenter="this.style.background='rgba(239,68,68,0.15)'"
+                onmouseleave="this.style.background='rgba(239,68,68,0.08)'">
+                Close Account
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+</main>

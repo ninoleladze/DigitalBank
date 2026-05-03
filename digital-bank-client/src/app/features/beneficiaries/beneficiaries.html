@@ -1,0 +1,83 @@
+<main style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 style="font-size:1.875rem;font-weight:700;letter-spacing:-0.04em;" class="text-gradient">Beneficiaries</h1>
+        <p class="label-caps" style="margin-top:5px;">Manage your saved payees</p>
+      </div>
+      <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:0.875rem;border-radius:12px;"
+              (click)="showAddForm.set(!showAddForm())">
+        {{ showAddForm() ? '✕ Cancel' : '+ Add Beneficiary' }}
+      </button>
+    </div>
+    @if (error()) {
+      <div style="margin-bottom:1.25rem;padding:12px 16px;border-radius:12px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">{{ error() }}</div>
+    }
+    @if (success()) {
+      <div style="margin-bottom:1.25rem;padding:12px 16px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">{{ success() }}</div>
+    }
+    @if (showAddForm()) {
+      <div class="bento-card" style="padding:1.75rem;margin-bottom:1.75rem;max-width:480px;">
+        <h3 style="font-weight:600;font-size:0.9375rem;margin-bottom:1.25rem;">New Beneficiary</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Account Number</label>
+            <input class="input-field" type="text" placeholder="Enter account number"
+                   [value]="accountNumber()" (input)="accountNumber.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Nickname</label>
+            <input class="input-field" type="text" placeholder="e.g. John's Savings"
+                   [value]="nickname()" (input)="nickname.set($any($event.target).value)" />
+          </div>
+          <button class="btn-primary" style="margin-top:4px;" [disabled]="adding()" (click)="addBeneficiary()">
+            {{ adding() ? 'Adding…' : 'Add Beneficiary' }}
+          </button>
+        </div>
+      </div>
+    }
+    @if (loading()) {
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">
+        @for (n of [1,2,3]; track n) {
+          <div class="skeleton" style="height:180px;border-radius:20px;"></div>
+        }
+      </div>
+    } @else if (!beneficiaries().length) {
+      <div class="bento-card" style="padding:3rem;text-align:center;">
+        <div style="width:56px;height:56px;border-radius:16px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="1.5" stroke-linecap="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <p style="font-weight:600;font-size:1rem;margin-bottom:6px;">No beneficiaries yet</p>
+        <p style="color:rgba(255,255,255,0.3);font-size:0.875rem;">Add your first beneficiary to send payments.</p>
+      </div>
+    } @else {
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">
+        @for (ben of beneficiaries(); track ben.id) {
+          <div class="bento-card" style="padding:1.5rem;display:flex;flex-direction:column;gap:1rem;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;color:#fff;flex-shrink:0;">
+                {{ initials(ben.fullName) }}
+              </div>
+              <div style="min-width:0;">
+                <p style="font-weight:600;font-size:0.9375rem;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ben.fullName }}</p>
+                <p style="font-size:0.8125rem;color:rgba(255,255,255,0.4);margin-top:2px;">{{ ben.nickname }}</p>
+              </div>
+            </div>
+            <div style="padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+              <p class="label-caps" style="margin-bottom:3px;">Account Number</p>
+              <p class="number-mono" style="font-size:0.875rem;color:rgba(255,255,255,0.6);">{{ maskAccount(ben.accountNumber) }}</p>
+            </div>
+            <button
+              (click)="removeBeneficiary(ben.id)"
+              style="width:100%;padding:9px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.18);color:#fca5a5;font-size:0.8125rem;font-weight:500;cursor:pointer;transition:background 0.15s;"
+              onmouseenter="this.style.background='rgba(239,68,68,0.15)'"
+              onmouseleave="this.style.background='rgba(239,68,68,0.08)'">
+              Remove
+            </button>
+          </div>
+        }
+      </div>
+    }
+</main>

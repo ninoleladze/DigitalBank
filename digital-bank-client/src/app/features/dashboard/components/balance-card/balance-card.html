@@ -1,0 +1,61 @@
+<div appGlassGlow class="bento-card glow-surface h-full flex flex-col" style="padding:2rem;min-height:280px;">
+  <div class="card-content flex flex-col h-full gap-6">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="label-caps">Total Portfolio Balance</p>
+        <p style="color:rgba(255,255,255,0.45);font-size:0.875rem;margin-top:4px;">
+          Hello, <span style="color:rgba(255,255,255,0.85);font-weight:500;">{{ user()?.firstName ?? 'there' }}</span> 👋
+        </p>
+      </div>
+      <div class="badge badge-green">
+        <span class="status-dot status-dot-pulse" style="background:#10b981;"></span>
+        Active
+      </div>
+    </div>
+    @if (loading()) {
+      <div class="flex flex-col gap-3">
+        <div class="skeleton" style="height:56px;width:220px;border-radius:12px;"></div>
+        <div class="skeleton" style="height:18px;width:120px;"></div>
+      </div>
+    } @else {
+      <div>
+        <div class="number-mono font-bold text-gradient" style="font-size:clamp(2.25rem,5vw,3.75rem);line-height:1;letter-spacing:-0.04em;">
+          {{ totalBalance() | currency:(primaryAccount()?.currencyCode ?? 'USD'):'symbol':'1.2-2' }}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">
+          <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.75rem;font-weight:600;">
+            ↑ 2.4%
+          </span>
+          <span style="color:rgba(255,255,255,0.3);font-size:0.8125rem;">vs. last month</span>
+        </div>
+      </div>
+    }
+    <div style="flex:1;"></div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      @if (primaryAccount(); as acc) {
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <span class="label-caps">Primary account</span>
+          <span class="number-mono" style="color:rgba(255,255,255,0.55);font-size:0.875rem;">
+            •••• •••• •••• {{ acc.accountNumber.slice(-4) }}
+          </span>
+        </div>
+      } @else if (loading()) {
+        <div class="skeleton" style="height:36px;width:140px;"></div>
+      }
+      <div style="display:flex;gap:8px;">
+        <button class="action-btn action-btn-indigo" (click)="router.navigate(['/transfers'])">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M12 5v14M5 12l7-7 7 7"/>
+          </svg>
+          Send
+        </button>
+        <button class="action-btn action-btn-ghost" (click)="router.navigate(['/transfers'])">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M12 19V5M5 12l7 7 7-7"/>
+          </svg>
+          Top Up
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

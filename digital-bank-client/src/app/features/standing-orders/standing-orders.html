@@ -1,0 +1,136 @@
+<main style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 style="font-size:1.875rem;font-weight:700;letter-spacing:-0.04em;" class="text-gradient">Standing Orders</h1>
+        <p class="label-caps" style="margin-top:5px;">Manage your recurring payments</p>
+      </div>
+      <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:0.875rem;border-radius:12px;"
+              (click)="showCreateForm.set(!showCreateForm())">
+        {{ showCreateForm() ? '✕ Cancel' : '+ New Standing Order' }}
+      </button>
+    </div>
+    @if (error()) {
+      <div style="margin-bottom:1.25rem;padding:12px 16px;border-radius:12px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">{{ error() }}</div>
+    }
+    @if (success()) {
+      <div style="margin-bottom:1.25rem;padding:12px 16px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">{{ success() }}</div>
+    }
+    @if (showCreateForm()) {
+      <div class="bento-card" style="padding:1.75rem;margin-bottom:1.75rem;max-width:600px;">
+        <h3 style="font-weight:600;font-size:0.9375rem;margin-bottom:1.25rem;">New Standing Order</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">From Account</label>
+            <select class="input-field" [value]="soAccountId()" (change)="soAccountId.set(+$any($event.target).value)">
+              <option value="0" disabled>Select account…</option>
+              @for (acc of accounts(); track acc.id) {
+                <option [value]="acc.id">{{ acc.accountType }} – •••• {{ acc.accountNumber.slice(-4) }} ({{ acc.currencyCode }})</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">To Account Number</label>
+            <input class="input-field" type="text" placeholder="Destination account number"
+                   [value]="soToAccount()" (input)="soToAccount.set($any($event.target).value)" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div>
+              <label class="label-caps" style="display:block;margin-bottom:6px;">Amount</label>
+              <input class="input-field" type="number" min="0.01" step="0.01" placeholder="0.00"
+                     [value]="soAmount()" (input)="soAmount.set(+$any($event.target).value)" />
+            </div>
+            <div>
+              <label class="label-caps" style="display:block;margin-bottom:6px;">Frequency</label>
+              <select class="input-field" [value]="soFrequency()" (change)="soFrequency.set($any($event.target).value)">
+                @for (f of frequencies; track f) {
+                  <option [value]="f">{{ f }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Start Date</label>
+            <input class="input-field" type="date"
+                   [value]="soStartDate()" (input)="soStartDate.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Description (optional)</label>
+            <input class="input-field" type="text" placeholder="e.g. Rent payment"
+                   [value]="soDesc()" (input)="soDesc.set($any($event.target).value)" />
+          </div>
+          <button class="btn-primary" style="margin-top:4px;" [disabled]="creating()" (click)="createOrder()">
+            {{ creating() ? 'Creating…' : 'Create Standing Order' }}
+          </button>
+        </div>
+      </div>
+    }
+    @if (loading()) {
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        @for (n of [1,2,3]; track n) {
+          <div class="skeleton" style="height:160px;border-radius:20px;"></div>
+        }
+      </div>
+    } @else if (!orders().length) {
+      <div class="bento-card" style="padding:3rem;text-align:center;">
+        <div style="width:56px;height:56px;border-radius:16px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="1.5" stroke-linecap="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <p style="font-weight:600;font-size:1rem;margin-bottom:6px;">No standing orders</p>
+        <p style="color:rgba(255,255,255,0.3);font-size:0.875rem;">Create a standing order to automate recurring payments.</p>
+      </div>
+    } @else {
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        @for (order of orders(); track order.id) {
+          <div class="bento-card" style="padding:1.5rem;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div style="display:flex;flex-direction:column;gap:10px;flex:1;min-width:220px;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <p class="number-mono" style="font-size:1rem;font-weight:600;color:rgba(255,255,255,0.85);">
+                    To: {{ maskAccount(order.toAccountNumber) }}
+                  </p>
+                  <span class="badge" [class]="frequencyBadge(order.frequency)">{{ order.frequency }}</span>
+                  @if (order.isActive) {
+                    <span class="badge badge-green">Active</span>
+                  } @else {
+                    <span class="badge badge-red">Inactive</span>
+                  }
+                </div>
+                <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+                  <div>
+                    <p class="label-caps" style="margin-bottom:2px;">Amount</p>
+                    <p class="number-mono" style="font-size:1.25rem;font-weight:700;color:#a5b4fc;">
+                      {{ order.amount | currency:'USD':'symbol':'1.2-2' }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="label-caps" style="margin-bottom:2px;">Next Run</p>
+                    <p class="number-mono" style="font-size:0.875rem;color:rgba(255,255,255,0.6);">
+                      {{ order.nextRunDate | date:'MMM d, y' }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="label-caps" style="margin-bottom:2px;">Started</p>
+                    <p class="number-mono" style="font-size:0.875rem;color:rgba(255,255,255,0.4);">
+                      {{ order.startDate | date:'MMM d, y' }}
+                    </p>
+                  </div>
+                </div>
+                @if (order.description) {
+                  <p style="font-size:0.8125rem;color:rgba(255,255,255,0.4);">{{ order.description }}</p>
+                }
+              </div>
+              <button
+                (click)="cancelOrder(order.id)"
+                style="padding:9px 18px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.18);color:#fca5a5;font-size:0.8125rem;font-weight:500;cursor:pointer;transition:background 0.15s;flex-shrink:0;"
+                onmouseenter="this.style.background='rgba(239,68,68,0.15)'"
+                onmouseleave="this.style.background='rgba(239,68,68,0.08)'">
+                Cancel
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+</main>

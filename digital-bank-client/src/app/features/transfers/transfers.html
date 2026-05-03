@@ -1,0 +1,240 @@
+<main style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem;">
+    <div style="margin-bottom:2rem;">
+      <h1 style="font-size:1.875rem;font-weight:700;letter-spacing:-0.04em;" class="text-gradient">Transfers</h1>
+      <p class="label-caps" style="margin-top:5px;">Move money between accounts and beneficiaries</p>
+    </div>
+    <div style="display:flex;gap:4px;padding:4px;background:rgba(255,255,255,0.04);border-radius:14px;margin-bottom:1.75rem;width:fit-content;border:1px solid rgba(255,255,255,0.06);">
+      @for (tab of tabs; track tab.id) {
+        <button
+          class="nav-link"
+          [class.active]="activeTab() === tab.id"
+          style="border-radius:10px;"
+          (click)="activeTab.set(tab.id)">
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+    @if (activeTab() === 'history') {
+      <div class="bento-card" style="padding:1.75rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+          <h3 style="font-weight:600;font-size:0.9375rem;letter-spacing:-0.02em;">All Transactions</h3>
+          <span class="number-mono" style="font-size:0.75rem;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.35);">
+            {{ transactions().length }}
+          </span>
+        </div>
+        @if (txLoading()) {
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            @for (n of [1,2,3,4,5,6]; track n) {
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div class="skeleton" style="width:42px;height:42px;border-radius:12px;flex-shrink:0;"></div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:7px;">
+                  <div class="skeleton" style="height:12px;width:50%;"></div>
+                  <div class="skeleton" style="height:10px;width:30%;"></div>
+                </div>
+                <div class="skeleton" style="height:14px;width:70px;border-radius:6px;"></div>
+              </div>
+            }
+          </div>
+        } @else if (!transactions().length) {
+          <div style="padding:2.5rem;text-align:center;color:rgba(255,255,255,0.2);">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="margin:0 auto 10px;">
+              <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+            </svg>
+            <p style="font-size:0.875rem;">No transactions yet</p>
+          </div>
+        } @else {
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            @for (tx of transactions(); track tx.id) {
+              <div class="tx-item" style="display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;cursor:default;transition:background 0.15s;"
+                   onmouseenter="this.style.background='rgba(255,255,255,0.04)'"
+                   onmouseleave="this.style.background='transparent'">
+                <div style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;"
+                     [style.background]="txBg(tx.transactionType)"
+                     [style.color]="txColor(tx.transactionType)">
+                  {{ txIcon(tx.transactionType) }}
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <p style="font-size:0.875rem;font-weight:500;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    {{ tx.description || tx.transactionType }}
+                  </p>
+                  <p class="number-mono" style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:2px;">
+                    {{ tx.createdAt | date:'MMM d, y · h:mm a' }}
+                  </p>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <p class="number-mono" style="font-size:0.875rem;font-weight:600;"
+                     [style.color]="isCredit(tx) ? '#34d399' : 'rgba(255,255,255,0.75)'">
+                    {{ isCredit(tx) ? '+' : '−' }}{{ tx.amount | currency:(tx.currencyCode || 'USD'):'symbol':'1.2-2' }}
+                  </p>
+                  <p style="font-size:0.6875rem;color:rgba(255,255,255,0.25);margin-top:2px;">{{ tx.transactionStatus }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+    @if (activeTab() === 'deposit') {
+      <div class="bento-card" style="padding:1.75rem;max-width:520px;">
+        <h3 style="font-weight:600;font-size:0.9375rem;margin-bottom:1.5rem;">Deposit Funds</h3>
+        @if (depError()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">{{ depError() }}</div>
+        }
+        @if (depSuccess()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">{{ depSuccess() }}</div>
+        }
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Account</label>
+            <select class="input-field" [value]="depAccountId()" (change)="depAccountId.set(+$any($event.target).value)">
+              <option value="0" disabled>Select account…</option>
+              @for (acc of accounts(); track acc.id) {
+                <option [value]="acc.id">{{ acc.accountType }} – •••• {{ acc.accountNumber.slice(-4) }} ({{ acc.currencyCode }})</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Amount</label>
+            <input class="input-field" type="number" min="0.01" step="0.01" placeholder="0.00"
+                   [value]="depAmount()" (input)="depAmount.set(+$any($event.target).value)" />
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Description (optional)</label>
+            <input class="input-field" type="text" placeholder="e.g. Salary"
+                   [value]="depDesc()" (input)="depDesc.set($any($event.target).value)" />
+          </div>
+          <button class="btn-primary" style="margin-top:4px;" [disabled]="depLoading()" (click)="doDeposit()">
+            {{ depLoading() ? 'Processing…' : 'Deposit' }}
+          </button>
+        </div>
+      </div>
+    }
+    @if (activeTab() === 'withdraw') {
+      <div class="bento-card" style="padding:1.75rem;max-width:520px;">
+        <h3 style="font-weight:600;font-size:0.9375rem;margin-bottom:1.5rem;">Withdraw Funds</h3>
+        @if (wdError()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">{{ wdError() }}</div>
+        }
+        @if (wdSuccess()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">{{ wdSuccess() }}</div>
+        }
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Account</label>
+            <select class="input-field" [value]="wdAccountId()" (change)="wdAccountId.set(+$any($event.target).value)">
+              <option value="0" disabled>Select account…</option>
+              @for (acc of accounts(); track acc.id) {
+                <option [value]="acc.id">{{ acc.accountType }} – •••• {{ acc.accountNumber.slice(-4) }} ({{ acc.balance | currency:acc.currencyCode:'symbol':'1.2-2' }})</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Amount</label>
+            <input class="input-field" type="number" min="0.01" step="0.01" placeholder="0.00"
+                   [value]="wdAmount()" (input)="wdAmount.set(+$any($event.target).value)" />
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Description (optional)</label>
+            <input class="input-field" type="text" placeholder="e.g. Cash withdrawal"
+                   [value]="wdDesc()" (input)="wdDesc.set($any($event.target).value)" />
+          </div>
+          <button class="btn-primary" style="margin-top:4px;" [disabled]="wdLoading()" (click)="doWithdraw()">
+            {{ wdLoading() ? 'Processing…' : 'Withdraw' }}
+          </button>
+        </div>
+      </div>
+    }
+    @if (activeTab() === 'transfer') {
+      <div class="bento-card" style="padding:1.75rem;max-width:520px;">
+        <h3 style="font-weight:600;font-size:0.9375rem;margin-bottom:1.5rem;">Internal Transfer</h3>
+        @if (trError()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">{{ trError() }}</div>
+        }
+        @if (trSuccess()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">{{ trSuccess() }}</div>
+        }
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">From Account</label>
+            <select class="input-field" [value]="trFromId()" (change)="trFromId.set(+$any($event.target).value)">
+              <option value="0" disabled>Select source account…</option>
+              @for (acc of accounts(); track acc.id) {
+                <option [value]="acc.id">{{ acc.accountType }} – •••• {{ acc.accountNumber.slice(-4) }} ({{ acc.balance | currency:acc.currencyCode:'symbol':'1.2-2' }})</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">To Account</label>
+            <select class="input-field" [value]="trToId()" (change)="trToId.set(+$any($event.target).value)">
+              <option value="0" disabled>Select destination account…</option>
+              @for (acc of toAccounts(trFromId()); track acc.id) {
+                <option [value]="acc.id">{{ acc.accountType }} – •••• {{ acc.accountNumber.slice(-4) }} ({{ acc.currencyCode }})</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Amount</label>
+            <input class="input-field" type="number" min="0.01" step="0.01" placeholder="0.00"
+                   [value]="trAmount()" (input)="trAmount.set(+$any($event.target).value)" />
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Description (optional)</label>
+            <input class="input-field" type="text" placeholder="e.g. Moving savings"
+                   [value]="trDesc()" (input)="trDesc.set($any($event.target).value)" />
+          </div>
+          <button class="btn-primary" style="margin-top:4px;" [disabled]="trLoading()" (click)="doTransfer()">
+            {{ trLoading() ? 'Processing…' : 'Transfer' }}
+          </button>
+        </div>
+      </div>
+    }
+    @if (activeTab() === 'send') {
+      <div class="bento-card" style="padding:1.75rem;max-width:520px;">
+        <h3 style="font-weight:600;font-size:0.9375rem;margin-bottom:1.5rem;">Send to Beneficiary</h3>
+        @if (snError()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;font-size:0.875rem;">{{ snError() }}</div>
+        }
+        @if (snSuccess()) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#34d399;font-size:0.875rem;">{{ snSuccess() }}</div>
+        }
+        @if (!beneficiaries().length) {
+          <div style="margin-bottom:14px;padding:11px 14px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.18);color:#fcd34d;font-size:0.875rem;">
+            No beneficiaries found. Add a beneficiary first.
+          </div>
+        }
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">From Account</label>
+            <select class="input-field" [value]="snFromId()" (change)="snFromId.set(+$any($event.target).value)">
+              <option value="0" disabled>Select source account…</option>
+              @for (acc of accounts(); track acc.id) {
+                <option [value]="acc.id">{{ acc.accountType }} – •••• {{ acc.accountNumber.slice(-4) }} ({{ acc.balance | currency:acc.currencyCode:'symbol':'1.2-2' }})</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Beneficiary</label>
+            <select class="input-field" [value]="snBenId()" (change)="snBenId.set(+$any($event.target).value)">
+              <option value="0" disabled>Select beneficiary…</option>
+              @for (ben of beneficiaries(); track ben.id) {
+                <option [value]="ben.id">{{ ben.fullName }} ({{ ben.accountNumber }})</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Amount</label>
+            <input class="input-field" type="number" min="0.01" step="0.01" placeholder="0.00"
+                   [value]="snAmount()" (input)="snAmount.set(+$any($event.target).value)" />
+          </div>
+          <div>
+            <label class="label-caps" style="display:block;margin-bottom:6px;">Description (optional)</label>
+            <input class="input-field" type="text" placeholder="e.g. Invoice #123"
+                   [value]="snDesc()" (input)="snDesc.set($any($event.target).value)" />
+          </div>
+          <button class="btn-primary" style="margin-top:4px;" [disabled]="snLoading() || !beneficiaries().length" (click)="doSend()">
+            {{ snLoading() ? 'Sending…' : 'Send Payment' }}
+          </button>
+        </div>
+      </div>
+    }
+</main>

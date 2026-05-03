@@ -1,0 +1,114 @@
+<main style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem;">
+    <div style="margin-bottom:2rem;">
+      <h1 style="font-size:1.875rem;font-weight:700;letter-spacing:-0.04em;" class="text-gradient">Admin Dashboard</h1>
+      <p class="label-caps" style="margin-top:5px;">Platform-wide overview</p>
+    </div>
+    @if (loading()) {
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+        @for (n of [1,2,3,4,5,6,7,8]; track n) {
+          <div class="skeleton" style="height:110px;border-radius:20px;"></div>
+        }
+      </div>
+    } @else if (!stats()) {
+      <div class="bento-card" style="padding:3rem;text-align:center;">
+        <p style="color:rgba(255,255,255,0.35);font-size:0.875rem;">Could not load stats.</p>
+      </div>
+    } @else {
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:2rem;">
+        <div class="bento-card" style="padding:1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+            <p class="label-caps">Total Users</p>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(99,102,241,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+          </div>
+          <p class="number-mono" style="font-size:1.75rem;font-weight:700;color:#a5b4fc;letter-spacing:-0.04em;">{{ stats()!.totalUsers }}</p>
+          <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:4px;">Registered accounts</p>
+        </div>
+        <div class="bento-card" style="padding:1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+            <p class="label-caps">Pending KYC</p>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(251,191,36,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            </div>
+          </div>
+          <p class="number-mono" style="font-size:1.75rem;font-weight:700;color:#fbbf24;letter-spacing:-0.04em;">{{ stats()!.pendingKyc }}</p>
+          <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:4px;">Awaiting verification</p>
+        </div>
+        <div class="bento-card" style="padding:1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+            <p class="label-caps">Total Accounts</p>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            </div>
+          </div>
+          <p class="number-mono" style="font-size:1.75rem;font-weight:700;color:#34d399;letter-spacing:-0.04em;">{{ stats()!.totalAccounts }}</p>
+          <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:4px;">Bank accounts open</p>
+        </div>
+        <div class="bento-card" style="padding:1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+            <p class="label-caps">Total Balance</p>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(99,102,241,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+          </div>
+          <p class="number-mono" style="font-size:1.5rem;font-weight:700;color:#a5b4fc;letter-spacing:-0.04em;">{{ stats()!.totalBalance | currency:'USD':'symbol':'1.0-0' }}</p>
+          <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:4px;">Across all accounts</p>
+        </div>
+        <div class="bento-card" style="padding:1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+            <p class="label-caps">Active Loans</p>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+          </div>
+          <p class="number-mono" style="font-size:1.75rem;font-weight:700;color:#34d399;letter-spacing:-0.04em;">{{ stats()!.activeLoans }}</p>
+          <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:4px;">Currently active</p>
+        </div>
+        <div class="bento-card" style="padding:1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+            <p class="label-caps">Pending Loans</p>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(251,191,36,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+          </div>
+          <p class="number-mono" style="font-size:1.75rem;font-weight:700;color:#fbbf24;letter-spacing:-0.04em;">{{ stats()!.pendingLoans }}</p>
+          <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:4px;">Awaiting approval</p>
+        </div>
+        <div class="bento-card" style="padding:1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+            <p class="label-caps">Loan Outstanding</p>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+          </div>
+          <p class="number-mono" style="font-size:1.5rem;font-weight:700;color:#fca5a5;letter-spacing:-0.04em;">{{ stats()!.totalLoanOutstanding | currency:'USD':'symbol':'1.0-0' }}</p>
+          <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:4px;">Total remaining balance</p>
+        </div>
+        <div class="bento-card" style="padding:1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem;">
+            <p class="label-caps">Open Tickets</p>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(99,102,241,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+          </div>
+          <p class="number-mono" style="font-size:1.75rem;font-weight:700;color:#a5b4fc;letter-spacing:-0.04em;">{{ stats()!.openTickets }}</p>
+          <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin-top:4px;">Support tickets open</p>
+        </div>
+      </div>
+      <div class="bento-card" style="padding:1.5rem;">
+        <p style="font-weight:600;font-size:0.9375rem;margin-bottom:1rem;">Quick Actions</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:0.875rem;border-radius:12px;" (click)="router.navigate(['/admin/users'])">
+            Manage Users
+          </button>
+          <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:0.875rem;border-radius:12px;background:linear-gradient(135deg,rgba(251,191,36,0.9),rgba(245,158,11,0.9));" (click)="router.navigate(['/admin/loans'])">
+            Review Loans
+          </button>
+          <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:0.875rem;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));" (click)="router.navigate(['/admin/support'])">
+            Support Tickets
+          </button>
+        </div>
+      </div>
+    }
+</main>
