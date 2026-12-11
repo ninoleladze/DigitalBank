@@ -26,7 +26,7 @@ namespace DigitalBank.Infrastructure.Extensions
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
         {
             services.AddDbContext<AppDbContext>(o =>
-                o.UseNpgsql(config.GetConnectionString("Default")));
+                o.UseNpgsql(ToNpgsqlConnectionString(config.GetConnectionString("Default"))));
 
             var jwtSettings = new JwtSettings
             {
@@ -78,6 +78,28 @@ namespace DigitalBank.Infrastructure.Extensions
             services.AddScoped<IUserDeviceService, UserDeviceService>();
 
             return services;
+        }
+
+        // Accepts either a normal Npgsql connection string or a URL such as
+        // postgresql://user:pass@host/db?sslmode=require (the format Neon and Render give you).
+        private static string? ToNpgsqlConnectionString(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value) ||
+                !(value.StartsWith("postgres://") || value.StartsWith("postgresql://")))
+                return value;
+
+            var uri = new Uri(value);
+            var userInfo = uri.UserInfo.Split(':', 2);
+            var builder = new Npgsql.NpgsqlConnectionStringBuilder
+            {
+                Host = uri.Host,
+                Port = uri.IsDefaultPort || uri.Port <= 0 ? 5432 : uri.Port,
+                Database = uri.AbsolutePath.TrimStart('/'),
+                Username = Uri.UnescapeDataString(userInfo[0]),
+                Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : null,
+                SslMode = Npgsql.SslMode.Require
+            };
+            return builder.ConnectionString;
         }
     }
 }
