@@ -26,7 +26,7 @@ namespace DigitalBank.Infrastructure.Extensions
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
         {
             services.AddDbContext<AppDbContext>(o =>
-                o.UseSqlServer(config.GetConnectionString("Default")));
+                o.UseNpgsql(config.GetConnectionString("Default")));
 
             var jwtSettings = new JwtSettings
             {
@@ -40,7 +40,10 @@ namespace DigitalBank.Infrastructure.Extensions
 
             services.AddSingleton<IEmailService>(new GmailEmailService(
                 config["Email:Address"]!,
-                config["Email:Password"]!
+                config["Email:Password"]!,
+                config["Email:Host"],
+                int.TryParse(config["Email:Port"], out var port) ? port : null,
+                config["Email:Username"]
             ));
 
             services.AddHttpContextAccessor();
