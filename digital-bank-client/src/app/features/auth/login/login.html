@@ -163,12 +163,12 @@
           <div class="anim-field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div style="display:flex;flex-direction:column;gap:5px;">
               <label class="label-caps">First name</label>
-              <input name="firstName" type="text" class="input-field" placeholder="Giorgi"
+              <input name="firstName" type="text" class="input-field" placeholder="Enter first name"
                 [ngModel]="firstName()" (ngModelChange)="firstName.set($event)" required />
             </div>
             <div style="display:flex;flex-direction:column;gap:5px;">
               <label class="label-caps">Last name</label>
-              <input name="lastName" type="text" class="input-field" placeholder="Beridze"
+              <input name="lastName" type="text" class="input-field" placeholder="Enter last name"
                 [ngModel]="lastName()" (ngModelChange)="lastName.set($event)" required />
             </div>
           </div>
