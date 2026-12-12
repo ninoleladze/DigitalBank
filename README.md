@@ -14,6 +14,25 @@ Demo login: `sarah.mitchell@email.com` / `Password123!`
 
 > Hosted on Render's free plan: after ~15 minutes of inactivity the API sleeps, so the first request can take up to a minute.
 
+## Screenshots
+
+![Landing page](docs/screenshots/landing.png)
+
+<table>
+  <tr>
+    <td width="50%"><b>Overview dashboard</b><br/><img src="docs/screenshots/dashboard.png" alt="Overview dashboard with total balance and recent transactions"/></td>
+    <td width="50%"><b>Accounts</b><br/><img src="docs/screenshots/accounts.png" alt="Checking, savings and investment accounts"/></td>
+  </tr>
+  <tr>
+    <td><b>Transfers and transaction history</b><br/><img src="docs/screenshots/transfers.png" alt="Transaction history with deposit, withdraw, transfer and send tabs"/></td>
+    <td><b>Cards</b><br/><img src="docs/screenshots/cards.png" alt="Debit and credit cards with limits and block/activate actions"/></td>
+  </tr>
+  <tr>
+    <td><b>Loans</b><br/><img src="docs/screenshots/loans.png" alt="Mortgage loan with repayment details"/></td>
+    <td><b>Sign in / register</b><br/><img src="docs/screenshots/login.png" alt="Sign in and register page"/></td>
+  </tr>
+</table>
+
 ## Features
 
 - Registration with e-mail verification, JWT login, password reset
