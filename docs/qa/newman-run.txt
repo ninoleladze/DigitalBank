@@ -1,0 +1,98 @@
+Newman run - DigitalBank API QA Suite
+Date: 2026-12-14   Target: https://digitalbank-api.onrender.com   Build: main @ d7490c5
+
+newman
+
+DigitalBank API - QA Suite
+
+→ Health check (wake API)
+  GET https://digitalbank-api.onrender.com/health [200 OK, 372B, 160ms]
+  √  TC-health: status is 200
+  √  TC-health: body is ok
+
+□ Auth
+└ TC-01 Login (valid) -> save token
+  POST https://digitalbank-api.onrender.com/api/Auth/login [200 OK, 915B, 1725ms]
+  √  TC-01: status is 200
+  √  TC-01: returns a JWT token
+
+└ TC-02 Login (wrong password)
+  POST https://digitalbank-api.onrender.com/api/Auth/login [400 Bad Request, 437B, 1012ms]
+  √  TC-02: status is 400
+  √  TC-02: message is Invalid credentials
+
+└ TC-04 Register (empty first name)
+  POST https://digitalbank-api.onrender.com/api/Auth/register [400 Bad Request, 440B, 118ms]
+  √  TC-04: status is 400
+  √  TC-04: first name is required
+
+└ TC-09 Forgot password (registered email)
+  POST https://digitalbank-api.onrender.com/api/Auth/forgot-password/sarah.mitchell@email.com [200 OK, 438B, 372ms]
+  √  TC-09: status is 200
+
+□ Accounts
+└ TC-10 List my accounts -> save accountId
+  GET https://digitalbank-api.onrender.com/api/Accounts [200 OK, 1.01kB, 92ms]
+  √  TC-10: status is 200
+  √  TC-10: value is a non-empty array
+  √  TC-10: each account has the expected fields
+
+└ TC-11 Get my account by id
+  GET https://digitalbank-api.onrender.com/api/Accounts/1 [200 OK, 605B, 94ms]
+  √  TC-11: status is 200
+  √  TC-11: returned id matches requested id
+
+└ TC-12 Get a non-existent account
+  GET https://digitalbank-api.onrender.com/api/Accounts/99999999 [404 Not Found, 433B, 126ms]
+  √  TC-12: status is 404
+  √  TC-12: message is Account not found
+
+└ TC-13 List accounts without a token
+  GET https://digitalbank-api.onrender.com/api/Accounts [401 Unauthorized, 303B, 101ms]
+  √  TC-13: status is 401
+
+□ Transactions (negative, non-destructive)
+└ TC-16 Transfer to the same account
+  POST https://digitalbank-api.onrender.com/api/Transactions/transfer [400 Bad Request, 453B, 78ms]
+  √  TC-16: status is 400
+  √  TC-16: same-account transfer rejected
+
+└ TC-17 Withdraw more than the balance
+  POST https://digitalbank-api.onrender.com/api/Transactions/withdraw [400 Bad Request, 438B, 81ms]
+  √  TC-17: status is 400
+  √  TC-17: insufficient balance
+
+└ TC-18 Deposit zero (boundary)
+  POST https://digitalbank-api.onrender.com/api/Transactions/deposit [400 Bad Request, 450B, 83ms]
+  √  TC-18: status is 400
+  √  TC-18: amount must be > 0
+
+└ TC-19 Deposit a negative amount
+  POST https://digitalbank-api.onrender.com/api/Transactions/deposit [400 Bad Request, 450B, 79ms]
+  √  TC-19: status is 400
+  √  TC-19: amount must be > 0
+
+└ TC-21 List transaction history
+  GET https://digitalbank-api.onrender.com/api/Transactions [200 OK, 5.04kB, 158ms]
+  √  TC-21: status is 200
+  √  TC-21: value is an array
+
+┌─────────────────────────┬─────────────────────┬────────────────────┐
+│                         │            executed │             failed │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              iterations │                   1 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│                requests │                  14 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│            test-scripts │                  14 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│      prerequest-scripts │                   0 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              assertions │                  27 │                  0 │
+├─────────────────────────┴─────────────────────┴────────────────────┤
+│ total run duration: 5.4s                                           │
+├────────────────────────────────────────────────────────────────────┤
+│ total data received: 6.64kB (approx)                               │
+├────────────────────────────────────────────────────────────────────┤
+│ average response time: 305ms [min: 78ms, max: 1725ms, s.d.: 460ms] │
+└────────────────────────────────────────────────────────────────────┘

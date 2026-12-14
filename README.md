@@ -50,6 +50,18 @@ Demo login: `sarah.mitchell@email.com` / `Password123!`
 - **Frontend:** Angular 21, Tailwind CSS
 - **Hosting:** Render (Docker web service + static site), Neon PostgreSQL, Brevo SMTP
 
+## QA
+
+A full API test pack lives in [`docs/qa/`](docs/qa/): a test plan, 28 test cases
+(equivalence partitioning, boundary values, decision tables, state transitions), and a
+Postman collection runnable with **Newman** (27/27 assertions passing, non-destructive).
+Manual testing logged 4 defects with evidence in [`docs/qa/bug-reports.md`](docs/qa/bug-reports.md).
+
+```bash
+npx newman run docs/qa/postman/DigitalBank.postman_collection.json \
+  -e docs/qa/postman/DigitalBank.postman_environment.json
+```
+
 ## Run locally
 
 Requirements: .NET 10 SDK, Node.js 20+, PostgreSQL.

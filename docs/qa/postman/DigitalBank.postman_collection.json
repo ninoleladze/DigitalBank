@@ -1,0 +1,335 @@
+{
+  "info": {
+    "name": "DigitalBank API - QA Suite",
+    "description": "Non-destructive regression suite for the DigitalBank API. Covers happy paths, input validation and authorization. Runs read and validation-rejected calls only, so it changes no demo data. Author: Nino Leladze.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health check (wake API)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('TC-health: status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('TC-health: body is ok', () => pm.expect(pm.response.text()).to.include('ok'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "TC-01 Login (valid) -> save token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/Auth/login", "host": ["{{baseUrl}}"], "path": ["api", "Auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-01: status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('TC-01: returns a JWT token', () => {",
+                  "  pm.expect(body.value, 'value').to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.value.split('.')).to.have.lengthOf(3);",
+                  "});",
+                  "if (body.value) pm.environment.set('token', body.value);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-02 Login (wrong password)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"definitely-wrong\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/Auth/login", "host": ["{{baseUrl}}"], "path": ["api", "Auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-02: status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('TC-02: message is Invalid credentials', () => pm.expect(pm.response.json().message).to.eql('Invalid credentials.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-04 Register (empty first name)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"Test\",\n  \"email\": \"never-sent-{{$timestamp}}@example.com\",\n  \"password\": \"Password123!\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/Auth/register", "host": ["{{baseUrl}}"], "path": ["api", "Auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-04: status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('TC-04: first name is required', () => pm.expect(pm.response.json().message).to.eql('First name is required.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-09 Forgot password (registered email)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/Auth/forgot-password/{{demoEmail}}", "host": ["{{baseUrl}}"], "path": ["api", "Auth", "forgot-password", "{{demoEmail}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-09: status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "TC-10 List my accounts -> save accountId",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/Accounts", "host": ["{{baseUrl}}"], "path": ["api", "Accounts"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-10: status is 200', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json().value;",
+                  "pm.test('TC-10: value is a non-empty array', () => { pm.expect(list).to.be.an('array').that.is.not.empty; });",
+                  "pm.test('TC-10: each account has the expected fields', () => {",
+                  "  list.forEach(a => {",
+                  "    pm.expect(a).to.have.property('id');",
+                  "    pm.expect(a).to.have.property('accountNumber');",
+                  "    pm.expect(a).to.have.property('currencyCode');",
+                  "    pm.expect(a).to.have.property('balance');",
+                  "    pm.expect(a).to.have.property('accountStatus');",
+                  "  });",
+                  "});",
+                  "if (list && list.length) pm.environment.set('accountId', String(list[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-11 Get my account by id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/Accounts/{{accountId}}", "host": ["{{baseUrl}}"], "path": ["api", "Accounts", "{{accountId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-11: status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('TC-11: returned id matches requested id', () => {",
+                  "  pm.expect(String(pm.response.json().value.id)).to.eql(pm.environment.get('accountId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-12 Get a non-existent account",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/Accounts/99999999", "host": ["{{baseUrl}}"], "path": ["api", "Accounts", "99999999"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-12: status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('TC-12: message is Account not found', () => pm.expect(pm.response.json().message).to.eql('Account not found.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-13 List accounts without a token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/Accounts", "host": ["{{baseUrl}}"], "path": ["api", "Accounts"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-13: status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transactions (negative, non-destructive)",
+      "item": [
+        {
+          "name": "TC-16 Transfer to the same account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fromAccountId\": {{accountId}},\n  \"toAccountId\": {{accountId}},\n  \"amount\": 5\n}" },
+            "url": { "raw": "{{baseUrl}}/api/Transactions/transfer", "host": ["{{baseUrl}}"], "path": ["api", "Transactions", "transfer"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-16: status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('TC-16: same-account transfer rejected', () => pm.expect(pm.response.json().message).to.eql('Cannot transfer to the same account.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-17 Withdraw more than the balance",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"accountId\": {{accountId}},\n  \"amount\": 1000000000\n}" },
+            "url": { "raw": "{{baseUrl}}/api/Transactions/withdraw", "host": ["{{baseUrl}}"], "path": ["api", "Transactions", "withdraw"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-17: status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('TC-17: insufficient balance', () => pm.expect(pm.response.json().message).to.eql('Insufficient balance.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-18 Deposit zero (boundary)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"accountId\": {{accountId}},\n  \"amount\": 0\n}" },
+            "url": { "raw": "{{baseUrl}}/api/Transactions/deposit", "host": ["{{baseUrl}}"], "path": ["api", "Transactions", "deposit"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-18: status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('TC-18: amount must be > 0', () => pm.expect(pm.response.json().message).to.eql('Amount must be greater than zero.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-19 Deposit a negative amount",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"accountId\": {{accountId}},\n  \"amount\": -50\n}" },
+            "url": { "raw": "{{baseUrl}}/api/Transactions/deposit", "host": ["{{baseUrl}}"], "path": ["api", "Transactions", "deposit"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-19: status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('TC-19: amount must be > 0', () => pm.expect(pm.response.json().message).to.eql('Amount must be greater than zero.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-21 List transaction history",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/Transactions", "host": ["{{baseUrl}}"], "path": ["api", "Transactions"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-21: status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('TC-21: value is an array', () => pm.expect(pm.response.json().value).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "token", "value": "" },
+    { "key": "accountId", "value": "" }
+  ]
+}

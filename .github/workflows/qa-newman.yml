@@ -1,0 +1,31 @@
+name: QA API tests (Newman)
+
+# Runs the DigitalBank Postman suite against the live API with Newman.
+# The suite is non-destructive (read and validation-rejected calls only),
+# so it is safe to run on a schedule or on demand.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "docs/qa/postman/**"
+      - ".github/workflows/qa-newman.yml"
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Newman
+        run: npm install -g newman
+
+      - name: Run DigitalBank QA suite
+        run: >
+          newman run docs/qa/postman/DigitalBank.postman_collection.json
+          -e docs/qa/postman/DigitalBank.postman_environment.json
+          --reporters cli
